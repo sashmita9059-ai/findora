@@ -7,6 +7,8 @@ const rootDir = path.resolve(__dirname, '../..');
 
 dotenv.config({ path: path.join(rootDir, '.env') });
 
+const isVercel = Boolean(process.env.VERCEL);
+
 export const config = {
   port: Number(process.env.PORT || 4000),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -16,10 +18,14 @@ export const config = {
   encryptionKey: process.env.ENCRYPTION_KEY || 'findora-dev-encryption-key-32-bytes!',
   databasePath: process.env.DATABASE_PATH
     ? path.resolve(rootDir, process.env.DATABASE_PATH)
-    : path.join(rootDir, 'backend', 'data', 'findora.db'),
+    : isVercel
+      ? '/tmp/findora/findora.db'
+      : path.join(rootDir, 'backend', 'data', 'findora.db'),
   uploadDir: process.env.UPLOAD_DIR
     ? path.resolve(rootDir, process.env.UPLOAD_DIR)
-    : path.join(rootDir, 'uploads'),
+    : isVercel
+      ? '/tmp/findora/uploads'
+      : path.join(rootDir, 'uploads'),
   maxImageSizeBytes: Number(process.env.MAX_IMAGE_SIZE_MB || 5) * 1024 * 1024,
   aiProvider: (process.env.AI_PROVIDER || 'auto') as 'auto' | 'gemini' | 'openai' | 'local-vision',
   geminiApiKey: process.env.GEMINI_API_KEY || '',

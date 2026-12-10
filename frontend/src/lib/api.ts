@@ -21,6 +21,7 @@ export interface Category {
 }
 
 const TOKEN_KEY = 'findora_auth_token';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -35,10 +36,11 @@ export function setStoredToken(token: string | null): void {
 }
 
 export function getAuthorizedImageUrl(urlPath: string): string {
+  const fullUrl = urlPath.startsWith('http') ? urlPath : `${API_BASE}${urlPath}`;
   const token = getStoredToken();
-  if (!token) return urlPath;
-  const sep = urlPath.includes('?') ? '&' : '?';
-  return `${urlPath}${sep}token=${encodeURIComponent(token)}`;
+  if (!token) return fullUrl;
+  const sep = fullUrl.includes('?') ? '&' : '?';
+  return `${fullUrl}${sep}token=${encodeURIComponent(token)}`;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -51,7 +53,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const target = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const res = await fetch(target, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `Request failed with status ${res.status}`);

@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import helmetImport, { type HelmetOptions } from 'helmet';
 import multer from 'multer';
 import { config } from './config.js';
 import { apiRateLimiter } from './middleware/auth.js';
@@ -9,6 +9,12 @@ import reportRoutes from './routes/reportRoutes.js';
 import matchClaimRoutes from './routes/matchClaimRoutes.js';
 import notificationRecoveryRoutes from './routes/notificationRecoveryRoutes.js';
 import adminStaffRoutes from './routes/adminStaffRoutes.js';
+
+const helmet = (
+  typeof helmetImport === 'function'
+    ? helmetImport
+    : (helmetImport as unknown as { default: (options?: Readonly<HelmetOptions>) => express.RequestHandler }).default
+) as (options?: Readonly<HelmetOptions>) => express.RequestHandler;
 
 export function createApp() {
   const app = express();
@@ -20,7 +26,7 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: config.frontendUrl,
+      origin: config.frontendUrl === '*' ? true : config.frontendUrl.split(',').map((s) => s.trim()),
       credentials: true,
     }),
   );
