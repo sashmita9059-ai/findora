@@ -22,6 +22,7 @@ export function createApp() {
 
   app.use(
     helmet({
+      contentSecurityPolicy: false,
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
@@ -33,6 +34,19 @@ export function createApp() {
   );
   app.use(express.json({ limit: '2mb' }));
   app.use(apiRateLimiter);
+
+  app.get('/', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'FINDORA AI Backend API',
+      message: 'API is live. Use /api/health or deploy the frontend / set Vercel Root Directory to the repository root to serve the full UI.',
+      endpoints: {
+        health: '/api/health',
+        publicStats: '/api/public/stats',
+        auth: '/api/auth/login',
+      },
+    });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({

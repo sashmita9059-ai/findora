@@ -11,6 +11,7 @@ type RateLimitFactory = (options: {
   max: number;
   standardHeaders?: boolean;
   legacyHeaders?: boolean;
+  validate?: boolean | Record<string, boolean>;
   message?: unknown;
 }) => RequestHandler;
 
@@ -149,6 +150,7 @@ export const authRateLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: false,
   message: { error: 'Too many authentication attempts. Please try again later.' },
 });
 
@@ -157,5 +159,6 @@ export const apiRateLimiter = rateLimit({
   max: 240,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: false,
   message: { error: 'Rate limit exceeded. Please slow down.' },
 });
