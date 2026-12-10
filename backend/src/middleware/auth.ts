@@ -1,10 +1,24 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction, type RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
-import rateLimit from 'express-rate-limit';
+import rateLimitImport from 'express-rate-limit';
 import { config } from '../config.js';
 import { getDb } from '../db/database.js';
 import { generateId } from '../utils/crypto.js';
 import { UserRole } from '../types/domain.js';
+
+type RateLimitFactory = (options: {
+  windowMs: number;
+  max: number;
+  standardHeaders?: boolean;
+  legacyHeaders?: boolean;
+  message?: unknown;
+}) => RequestHandler;
+
+const rateLimit = (
+  typeof rateLimitImport === 'function'
+    ? rateLimitImport
+    : (rateLimitImport as unknown as { default: RateLimitFactory }).default
+) as RateLimitFactory;
 
 export interface AuthUser {
   id: string;
